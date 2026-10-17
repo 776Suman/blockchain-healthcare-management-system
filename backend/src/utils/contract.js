@@ -1,22 +1,34 @@
-const { ethers } = require("ethers");
-const contractABI = require("../../artifacts/contracts/PatientConsent.sol/PatientConsent.json");
+// backend/src/utils/contract.js
+import { ethers } from "ethers";
+import contractABI from "../../artifacts/contracts/PatientConsent.sol/PatientConsent.json";
 
-// Your deployed contract address
-const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+// Contract address from Hardhat deployment
+const CONTRACT_ADDRESS =
+  process.env.CONTRACT_ADDRESS ||
+  "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 
-function getContract() {
-  const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+// RPC URL (Hardhat local node)
+const RPC_URL = process.env.RPC_URL || "http://127.0.0.1:8545";
 
-  // Use first Hardhat account as signer
-  const signer = provider.getSigner(0);
+let provider;
+let signer;
+let contract;
 
-  const contract = new ethers.Contract(
-    CONTRACT_ADDRESS,
-    contractABI.abi,
-    signer
-  );
+try {
+  // Ethers v6 provider
+  provider = new ethers.JsonRpcProvider(RPC_URL);
 
-  return contract;
+  // Hardhat exposes accounts at index 0, 1, 2...
+  signer = await provider.getSigner(0);
+
+  // Initialize contract instance
+  contract = new ethers.Contract(CONTRACT_ADDRESS, contractABI.abi, signer);
+
+  console.log("✔ Contract initialized successfully");
+} catch (error) {
+  console.error("❌ Error initializing contract:", error);
+  contract = null;
 }
 
-module.exports = getContract;
+export default contract;
+

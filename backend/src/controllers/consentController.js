@@ -1,27 +1,42 @@
-const getContract = require("../utils/contract");
+import AccessLog from "../models/accessLogModel.js";
+import Patient from "../models/patientModel.js";
+import Doctor from "../models/doctorModel.js";
+import contract from "../utils/contract.js";
 
-exports.giveConsent = async (req, res) => {
+// BLOCKCHAIN CONSENT
+
+export const giveConsent = async (req, res) => {
   try {
     const { patient, doctor } = req.body;
 
-    const contract = getContract();
     const tx = await contract.giveConsent(patient, doctor);
     await tx.wait();
 
-    res.json({ message: "Consent given successfully" });
+    await AccessLog.create({
+      doctorAddress: doctor,
+      patientAddress: patient,
+      action: "GRANTED"
+    });
+
+    res.json({ message: "Consent granted successfully" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Failed to give consent" });
+    res.status(500).json({ error: "Failed to grant consent" });
   }
 };
 
-exports.revokeConsent = async (req, res) => {
+export const revokeConsent = async (req, res) => {
   try {
     const { patient } = req.body;
 
-    const contract = getContract();
     const tx = await contract.revokeConsent(patient);
     await tx.wait();
+
+    await AccessLog.create({
+      doctorAddress: "N/A",
+      patientAddress: patient,
+      action: "REVOKED"
+    });
 
     res.json({ message: "Consent revoked successfully" });
   } catch (error) {
@@ -30,16 +45,53 @@ exports.revokeConsent = async (req, res) => {
   }
 };
 
-exports.getConsentStatus = async (req, res) => {
+// LOGGING & DASHBOARDS
+
+export const logAccess = async (req, res) => {
   try {
-    const patient = req.params.patient;
+    const { doctorAddress, patientAddress, action } = req.body;
 
-    const contract = getContract();
-    const status = await contract.getConsentStatus(patient);
+    const log = await AccessLog.create({
+      doctorAddress,
+      patientAddress,
+      action
+    });
 
-    res.json({ patient, status });
+    res.json(log);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ error: "Failed to fetch consent status" });
+    res.status(500).json({ error: "Failed to log access" });
+  }
+};
+
+export const getLogs = async (req, res) => {
+  try {
+    const logs = await AccessLog.find().sort({ timestamp: -1 });
+    res.json(logs);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch logs" });
+  }
+};
+
+export const getDoctorDashboard = async (req, res) => {
+  try {
+    const { doctorAddress } = req.params;
+    const logs = await AccessLog.find({ doctorAddress }).sort({ timestamp: -1 });
+    res.json(logs);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch doctor dashboard" });
+  }
+};
+
+export const getPatientDashboard = async (req, res) => {
+  try {
+    const { patientAddress } = req.params;
+    const logs = await AccessLog.find({ patientAddress }).sort({ timestamp: -1 });
+    res.json(logs);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch patient dashboard" });
   }
 };

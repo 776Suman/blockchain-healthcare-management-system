@@ -1,20 +1,27 @@
-const express = require("express");
-const cors = require("cors");
-const consentRoutes = require("./routes/consentRoutes");
+import express from "express";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+import cors from "cors";
+
+dotenv.config();
 
 const app = express();
-
 app.use(cors());
 app.use(express.json());
 
-// API Routes
-app.use("/api/consent", consentRoutes);
+// MongoDB Connection
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => console.log("MongoDB Connected Successfully"))
+  .catch((err) => console.log("MongoDB Connection Error:", err));
 
+// Basic Route
 app.get("/", (req, res) => {
-  res.send("Blockchain Healthcare Backend Running");
+  res.send("Backend is running");
 });
 
+// Start Server
 const PORT = 5000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Backend running on port ${PORT}`);
 });

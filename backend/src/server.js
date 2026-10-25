@@ -15,6 +15,10 @@ mongoose
   .then(() => console.log("MongoDB Connected Successfully"))
   .catch((err) => console.log("MongoDB Connection Error:", err));
 
+// Consent Routes
+import consentRoutes from "./routes/consentRoutes.js";
+app.use("/api/consent", consentRoutes);
+
 // Basic Route
 app.get("/", (req, res) => {
   res.send("Backend is running");

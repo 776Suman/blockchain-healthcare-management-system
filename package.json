@@ -1,17 +1,17 @@
 {
   "name": "blockchain-healthcare-management-system",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "description": "Local blockchain healthcare consent prototype",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "npm --prefix backend start",
+    "node": "hardhat node",
+    "compile": "hardhat compile",
+    "artifacts": "hardhat compile",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "start:all": "node scripts/start-apps.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^6.1.2",
     "hardhat": "^2.29.1"

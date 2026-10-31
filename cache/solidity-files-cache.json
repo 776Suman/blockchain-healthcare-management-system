@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "C:\\Users\\HP\\blockchain-healthcare-management-system\\contracts\\PatientConsent.sol": {
-      "lastModificationDate": 1791824297960,
-      "contentHash": "291392fa1bbc30d2b6fc77ebf6f294a3",
+      "lastModificationDate": 1793029816824,
+      "contentHash": "d9f01cca46f76a99cf03c8849663c9c0",
       "sourceName": "contracts/PatientConsent.sol",
       "solcConfig": {
         "version": "0.8.20",

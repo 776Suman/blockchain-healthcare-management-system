@@ -1,28 +1,7 @@
 import React, { useState } from "react";
-import { useContract } from "../hooks/useContract";
-
-function ConsentForm() {
-  const { contract, account } = useContract();
-  const [doctor, setDoctor] = useState("");
-
-  const giveConsent = async () => {
-    const tx = await contract.giveConsent(account, doctor);
-    await tx.wait();
-    alert("Consent given!");
-  };
-
-  return (
-    <div>
-      <h2>Give Consent</h2>
-      <input
-        type="text"
-        placeholder="Doctor Address"
-        value={doctor}
-        onChange={(e) => setDoctor(e.target.value)}
-      />
-      <button onClick={giveConsent}>Submit</button>
-    </div>
-  );
+import { api } from "../api";
+export default function ConsentForm({ patient, doctor }) {
+  const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false);
+  async function submit() { setBusy(true); setMessage(""); try { const result = await api("/api/consent/give", { method: "POST", body: JSON.stringify({ patient, doctor }) }); setMessage(`${result.message}. Tx: ${result.transactionHash}`); } catch (e) { setMessage(e.message); } finally { setBusy(false); } }
+  return <section className="card"><h2>Patient dashboard</h2><p>Grant the selected doctor access.</p><button disabled={busy || !patient || !doctor} onClick={submit}>{busy ? "Submitting…" : "Give consent"}</button>{message && <p className="message">{message}</p>}</section>;
 }
-
-export default ConsentForm;

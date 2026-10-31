@@ -4,7 +4,7 @@ import contractABI from "../artifacts/contracts/PatientConsent.sol/PatientConsen
 
 export const Web3Context = createContext();
 
-const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const CONTRACT_ADDRESS = process.env.REACT_APP_CONTRACT_ADDRESS;
 
 export const Web3Provider = ({ children }) => {
   const [provider, setProvider] = useState(null);
@@ -14,7 +14,7 @@ export const Web3Provider = ({ children }) => {
 
   useEffect(() => {
     const init = async () => {
-      if (window.ethereum) {
+      if (window.ethereum && CONTRACT_ADDRESS) {
         const web3Provider = new ethers.BrowserProvider(window.ethereum);
         await window.ethereum.request({ method: "eth_requestAccounts" });
 

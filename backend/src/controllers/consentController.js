@@ -1,97 +1,62 @@
+import { ethers } from "ethers";
+import { contract, provider, signerAddress } from "../utils/contract.js";
 import AccessLog from "../models/accessLogModel.js";
 import Patient from "../models/patientModel.js";
 import Doctor from "../models/doctorModel.js";
-import contract from "../utils/contract.js";
 
-// BLOCKCHAIN CONSENT
+const validAddress = (value) => typeof value === "string" && ethers.isAddress(value);
+const badAddress = (res) => res.status(400).json({ error: "A valid patient and doctor address are required" });
 
-export const giveConsent = async (req, res) => {
-  try {
-    const { patient, doctor } = req.body;
-
-    const tx = await contract.giveConsent(patient, doctor);
-    await tx.wait();
-
-    await AccessLog.create({
-      doctorAddress: doctor,
-      patientAddress: patient,
-      action: "GRANTED"
-    });
-
-    res.json({ message: "Consent granted successfully" });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to grant consent" });
+export async function giveConsent(req, res) {
+  const { patient, doctor } = req.body ?? {};
+  if (!validAddress(patient) || !validAddress(doctor)) return badAddress(res);
+  if (patient.toLowerCase() !== signerAddress.toLowerCase()) {
+    return res.status(403).json({ error: "Configured backend signer must match patient address" });
   }
-};
-
-export const revokeConsent = async (req, res) => {
   try {
-    const { patient } = req.body;
+    const tx = await contract.giveConsent(doctor);
+    const receipt = await tx.wait();
+    await AccessLog.create({ patientAddress: patient, doctorAddress: doctor, action: "GRANTED", transactionHash: tx.hash });
+    res.status(201).json({ message: "Consent granted", transactionHash: tx.hash, blockNumber: receipt.blockNumber });
+  } catch (error) { console.error(error); res.status(502).json({ error: error.shortMessage || "Blockchain transaction failed" }); }
+}
 
-    const tx = await contract.revokeConsent(patient);
-    await tx.wait();
-
-    await AccessLog.create({
-      doctorAddress: "N/A",
-      patientAddress: patient,
-      action: "REVOKED"
-    });
-
-    res.json({ message: "Consent revoked successfully" });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to revoke consent" });
-  }
-};
-
-// LOGGING & DASHBOARDS
-
-export const logAccess = async (req, res) => {
+export async function revokeConsent(req, res) {
+  const { patient } = req.body ?? {};
+  if (!validAddress(patient)) return badAddress(res);
+  if (patient.toLowerCase() !== signerAddress.toLowerCase()) return res.status(403).json({ error: "Configured backend signer must match patient address" });
   try {
-    const { doctorAddress, patientAddress, action } = req.body;
+    const tx = await contract.revokeConsent();
+    const receipt = await tx.wait();
+    await AccessLog.create({ patientAddress: patient, doctorAddress: "", action: "REVOKED", transactionHash: tx.hash });
+    res.json({ message: "All consent revoked", transactionHash: tx.hash, blockNumber: receipt.blockNumber });
+  } catch (error) { console.error(error); res.status(502).json({ error: error.shortMessage || "Blockchain transaction failed" }); }
+}
 
-    const log = await AccessLog.create({
-      doctorAddress,
-      patientAddress,
-      action
-    });
-
-    res.json(log);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to log access" });
-  }
-};
-
-export const getLogs = async (req, res) => {
+export async function getConsentStatus(req, res) {
+  const { patient } = req.params;
+  const { doctor } = req.query;
+  if (!validAddress(patient) || !validAddress(doctor)) return res.status(400).json({ error: "Valid patient and doctor query addresses are required" });
   try {
-    const logs = await AccessLog.find().sort({ timestamp: -1 });
-    res.json(logs);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to fetch logs" });
-  }
-};
+    const readContract = contract.connect(provider);
+    const granted = await readContract.checkConsent(patient, { from: doctor });
+    res.json({ patient, doctor, granted });
+  } catch (error) { console.error(error); res.status(502).json({ error: "Unable to read consent from blockchain" }); }
+}
 
-export const getDoctorDashboard = async (req, res) => {
-  try {
-    const { doctorAddress } = req.params;
-    const logs = await AccessLog.find({ doctorAddress }).sort({ timestamp: -1 });
-    res.json(logs);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to fetch doctor dashboard" });
-  }
-};
-
-export const getPatientDashboard = async (req, res) => {
-  try {
-    const { patientAddress } = req.params;
-    const logs = await AccessLog.find({ patientAddress }).sort({ timestamp: -1 });
-    res.json(logs);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to fetch patient dashboard" });
-  }
-};
+export async function upsertPatient(req, res) {
+  try { res.json(await Patient.findOneAndUpdate({ walletAddress: req.body.walletAddress.toLowerCase() }, req.body, { upsert: true, new: true, runValidators: true })); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+}
+export async function upsertDoctor(req, res) {
+  try { res.json(await Doctor.findOneAndUpdate({ walletAddress: req.body.walletAddress.toLowerCase() }, req.body, { upsert: true, new: true, runValidators: true })); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+}
+export async function getPatientDashboard(req, res) {
+  try { res.json(await AccessLog.find({ patientAddress: req.params.patientAddress.toLowerCase() }).sort({ createdAt: -1 }).limit(100)); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+}
+export async function getDoctorDashboard(req, res) {
+  try { res.json(await AccessLog.find({ doctorAddress: req.params.doctorAddress.toLowerCase() }).sort({ createdAt: -1 }).limit(100)); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+}

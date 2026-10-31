@@ -1,38 +1,7 @@
-.App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f6f8; color: #172b3a; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+button, input { font: inherit; }
+.shell { max-width: 1060px; margin: 0 auto; padding: 48px 24px; }
+header { margin-bottom: 28px; } h1 { margin: 4px 0 8px; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; } header p { color: #667784; } .eyebrow { color: #087e8b; font-weight: 750; font-size: .75rem; letter-spacing: .16em; }
+.card { background: white; border: 1px solid #e0e7eb; border-radius: 15px; padding: 24px; box-shadow: 0 8px 24px #17364b0a; } .identity { margin-bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; } .identity h2, .identity small { grid-column: 1 / -1; } h2 { margin: 0 0 10px; font-size: 1.2rem; } label { display: grid; gap: 7px; font-size: .87rem; font-weight: 650; } input { width: 100%; min-width: 0; border: 1px solid #cbd7dd; border-radius: 8px; padding: 11px 12px; } small, .card p { color: #667784; line-height: 1.5; } .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } button { border: 0; border-radius: 8px; padding: 11px 15px; background: #087e8b; color: white; font-weight: 700; cursor: pointer; } button:disabled { opacity: .45; cursor: not-allowed; } .danger { background: #b43f48; } .secondary { background: #315a78; } .message { overflow-wrap: anywhere; font-size: .85rem; } .status { font-weight: 750; } .granted { color: #12805c !important; } .revoked { color: #b43f48 !important; } footer { color: #758591; font-size: .82rem; margin: 24px 2px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .identity { grid-template-columns: 1fr; } .shell { padding: 28px 16px; } }

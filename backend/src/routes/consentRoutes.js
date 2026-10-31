@@ -1,9 +1,11 @@
 import express from "express";
-import { giveConsent, revokeConsent } from "../controllers/consentController.js";
-
+import { giveConsent, revokeConsent, getConsentStatus, upsertPatient, upsertDoctor, getPatientDashboard, getDoctorDashboard } from "../controllers/consentController.js";
 const router = express.Router();
-
 router.post("/give", giveConsent);
 router.post("/revoke", revokeConsent);
-
+router.get("/status/:patient", getConsentStatus);
+router.post("/patients", upsertPatient);
+router.post("/doctors", upsertDoctor);
+router.get("/patients/:patientAddress/dashboard", getPatientDashboard);
+router.get("/doctors/:doctorAddress/dashboard", getDoctorDashboard);
 export default router;

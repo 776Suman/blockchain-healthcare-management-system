@@ -2,6 +2,55 @@
 
 An animated React DApp for granting, revoking and verifying patient-to-doctor wallet permissions on a local Ethereum network. The Solidity registry is the source of truth; Express/ethers exposes read-only REST APIs and indexed blockchain events. The patient or doctor signs each write in their own wallet. No backend private key or MongoDB is needed for this version.
 
+## Public demo — Vercel + Ethereum Sepolia
+
+Deployment preparation is included on this branch. **No live demo URL has been verified yet.** This is a testnet prototype; never use real medical information.
+
+### 1. Deploy the contract to Sepolia
+
+Use a fresh disposable deployer wallet funded only with Sepolia test ETH and an HTTPS Sepolia RPC endpoint. From the repository root, after installing dependencies:
+
+```bash
+npm run compile
+node --env-file=.env.sepolia scripts/deploy-sepolia.mjs
+```
+
+Create the ignored local file `.env.sepolia` containing:
+
+```dotenv
+SEPOLIA_RPC_URL=https://your-sepolia-rpc-endpoint
+SEPOLIA_DEPLOYER_KEY=your-disposable-testnet-private-key
+```
+
+The script refuses any network other than Sepolia (11155111). It writes `deployments/sepolia.json` and prints the contract address and deployment block. Never commit this environment file or enter the deployer private key into Vercel. Remove the local key file when finished.
+
+### 2. Import into Vercel
+
+Import the GitHub repository in Vercel, grant repository access, and deploy this branch (or merge it after review).
+
+| Vercel setting | Value |
+|---|---|
+| Root Directory | `frontend-react` |
+| Framework | Create React App |
+| Node.js | 22.x |
+| Install | `npm ci` |
+| Build | `npm run build` |
+| Output | `build` |
+
+Set these server-side environment variables for the desired deployment environment:
+
+- `RPC_URL`: HTTPS Sepolia RPC endpoint (keep any provider key server-side).
+- `CONTRACT_ADDRESS`: deployed PatientConsent address.
+- `DEPLOYMENT_BLOCK`: deployment receipt block number.
+
+Do not set REACT_APP_API_URL for Vercel; the production UI defaults to the same-origin serverless API. The local Express backend is not needed on Vercel. Before public access, configure RPC spending limits and rate limiting for /api routes (including /api/chain).
+
+### 3. Validate and publish
+
+Open the assigned Vercel URL, confirm /api/health returns status ok and chainId 11155111, and verify /api/config returns the expected deployment. Enable test networks in MetaMask, select Sepolia, and use two disposable wallets funded with test ETH. Run the grant, verify, revoke, and denied-verification workflow below, checking real transaction hashes and the audit history. The hosted audit API scans up to 500 blocks per page; load older pages as necessary.
+
+Only after successful deployment and testing, add the actual Vercel production URL to this README and the GitHub repository website field. Build and runtime validation for the hosting changes are still pending.
+
 ## Getting started — run the project locally
 
 ### Prerequisites

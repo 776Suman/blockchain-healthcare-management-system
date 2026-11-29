@@ -98,6 +98,7 @@ export default function App() {
       const chainId = "0x" + config.chainId.toString(16);
       try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId }] }); }
       catch (error) {
+        if (error.code === 4902 && config.chainId === 11155111) throw new Error("Enable test networks in MetaMask, select Sepolia, then retry.");
         if (error.code !== 4902 || config.chainId !== 31337) throw error;
         await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
           chainId, chainName: "Hardhat Local", rpcUrls: ["http://127.0.0.1:8545"],
@@ -169,7 +170,7 @@ export default function App() {
       <a className="brand" href="#overview"><span className="brand-icon">✚</span><span>HealthChain<small>CONSENT NETWORK</small></span></a>
       <div className="nav-label">WORKSPACE</div>
       <a href="#overview">◈ &nbsp; Overview</a><a href="#consent">⊕ &nbsp; Consent manager</a><a href="#audit">≋ &nbsp; Audit trail</a>
-      <div className="side-note"><span className={healthy ? "dot online" : "dot"} /> {healthy ? "API connected" : "API unavailable"}<small>Local development network</small></div>
+      <div className="side-note"><span className={healthy ? "dot online" : "dot"} /> {healthy ? "API connected" : "API unavailable"}<small>{config?.chainId === 11155111 ? "Sepolia test network" : "Local development network"}</small></div>
     </aside>
     <div className="hc-main" id="overview">
       <header className="topbar"><div><small>WORKSPACE / CONSENT</small><h1>Healthcare access</h1></div>
@@ -181,7 +182,7 @@ export default function App() {
         <div className="orb" aria-hidden="true"><span>✚</span><i/><b/></div>
       </section>
       <div className="metrics">{["Grant events", "Revoke events", "Verification events"].map((label, i) => <article key={label} className="metric"><div className="metric-icon">{["↗","↘","✓"][i]}</div><small>{label}</small><strong>{counts[i]}</strong><span>Loaded audit history</span></article>)}</div>
-      {!healthy && <div className="banner"><span>API unavailable. Start the blockchain and backend.</span><button onClick={loadConfig}>Retry connection</button></div>}
+      {!healthy && <div className="banner"><span>API unavailable. Check the deployment configuration or start the local blockchain and backend.</span><button onClick={loadConfig}>Retry connection</button></div>}
       {account && config && !correctChain && <div className="banner"><span>Wrong wallet network. Expected chain {config.chainId}.</span><button onClick={switchNetwork} disabled={busy}>Switch network</button></div>}
       <section className="panel" id="consent">
         <div className="section-head"><div><small>01 / PERMISSIONS</small><h2>Consent manager</h2><p>Choose your role and the counterpart wallet.</p></div><span className="pill">{ready ? "Wallet ready" : "Not connected"}</span></div>

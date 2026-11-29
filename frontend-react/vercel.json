@@ -1,0 +1,24 @@
+{
+  "framework": "create-react-app",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "build",
+  "rewrites": [
+    {
+      "source": "/api/config",
+      "destination": "/api/chain?operation=config"
+    },
+    {
+      "source": "/api/health",
+      "destination": "/api/chain?operation=health"
+    },
+    {
+      "source": "/api/consent/status/:patient",
+      "destination": "/api/chain?operation=status&patient=:patient"
+    },
+    {
+      "source": "/api/audit/:wallet",
+      "destination": "/api/chain?operation=audit&wallet=:wallet"
+    }
+  ]
+}

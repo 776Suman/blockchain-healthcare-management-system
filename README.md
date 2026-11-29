@@ -8,7 +8,18 @@ An animated React DApp for granting, revoking and verifying patient-to-doctor wa
 
 [![Live on Vercel](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://blockchain-healthcare-management-sy.vercel.app)
 
-The hosted frontend is deployed. Sepolia blockchain configuration is still pending: grant, revoke, verification and on-chain audit operations require a deployed contract and RPC settings. Use the local setup below for the complete development workflow. Never enter real patient data.
+The hosted application includes an **interactive simulation** of the complete consent workflow. No wallet, test ETH or registration is required. The fictional profiles and audit entries are browser-session data, not real blockchain transactions or medical records.
+
+### Try the demo
+
+1. Open the live demo and select a fictional doctor in the Patient portal.
+2. Choose a consent duration and click **Grant consent**.
+3. Switch to the Doctor portal and select **Verify & log check**. Consent should be allowed.
+4. Switch back to the Patient portal and click **Revoke consent**.
+5. Return to the Doctor portal and verify again. Consent should be denied.
+6. Review the audit trail, event filters and guided progress. Reset the demo to repeat.
+
+**Real blockchain mode** remains available separately. The public Sepolia contract and its deployment metadata still need to be configured before actual on-chain transactions can work. Never enter real patient data.
 
 ## Hosted deployment — Vercel + Ethereum Sepolia
 

@@ -2,28 +2,120 @@
 
 An animated React DApp for granting, revoking and verifying patient-to-doctor wallet permissions on a local Ethereum network. The Solidity registry is the source of truth; Express/ethers exposes read-only REST APIs and indexed blockchain events. The patient or doctor signs each write in their own wallet. No backend private key or MongoDB is needed for this version.
 
-## Run locally
+## Getting started — run the project locally
 
-Requirements: Node.js 22, npm, MetaMask or compatible injected Ethereum wallet. Use only disposable Hardhat wallets. From the repository root:
+### Prerequisites
 
-    npm ci
-    npm ci --prefix backend
-    npm ci --prefix frontend-react
-    npm run compile
-    npm test
+- [Node.js 22](https://nodejs.org/) and npm
+- [Git](https://git-scm.com/downloads)
+- [MetaMask](https://metamask.io/download/) browser extension (Chrome, Firefox or another supported browser)
+- Internet access to install dependencies and download the Solidity compiler on the first run.
 
-Terminal 1:
+No MongoDB, paid RPC provider, API key, or backend private key is required for the default local setup.
 
-    npm run node
+### Step 1 — Clone the repository
 
-Terminal 2 (keep terminal 1 running):
+Open a terminal:
 
-    npm run deploy:local
-    npm run start:all
+```bash
+git clone https://github.com/776Suman/blockchain-healthcare-management-system.git
+cd blockchain-healthcare-management-system
+```
 
-Open http://localhost:3000; API: http://localhost:5000/api/health. The deployment command writes deployments/local.json, which the API reads automatically. No environment files are required for the default localhost setup. Copy backend/.env.example and frontend-react/.env.example to .env only if overriding defaults. Keep the node running; after restarting/resetting it, redeploy and restart the API. A new contract is incompatible with the legacy contract and starts with empty consent history.
+Already cloned? From the project root, switch to main and pull the latest code:
 
-MetaMask: select/add Hardhat Local, RPC http://127.0.0.1:8545, chain ID 31337, symbol ETH. Import two distinct **development-only** accounts printed by Hardhat. Never fund or reuse these public development keys.
+```bash
+git switch main
+git pull --ff-only origin main
+```
+
+### Step 2 — Install dependencies and compile
+
+Run from the repository root:
+
+```bash
+node -v
+npm -v
+npm ci
+npm ci --prefix backend
+npm ci --prefix frontend-react
+npm run compile
+npm test
+```
+
+### Step 3 — Start the local blockchain (Terminal 1)
+
+```bash
+npm run node
+```
+
+Leave this terminal running. Hardhat prints funded local development accounts. Do not use these public test keys on real networks.
+
+### Step 4 — Deploy the smart contract (Terminal 2)
+
+Open a second terminal in the same repository root:
+
+```bash
+npm run deploy:local
+```
+
+This deploys PatientConsent and automatically writes the contract address, chain ID and deployment block into `deployments/local.json`.
+
+### Step 5 — Start frontend and backend (Terminal 2)
+
+```bash
+npm run start:all
+```
+
+Keep both terminals open.
+
+| Service | URL |
+|---|---|
+| React DApp | [http://localhost:3000](http://localhost:3000) |
+| Express API | [http://localhost:5000](http://localhost:5000) |
+| API health check | [http://localhost:5000/api/health](http://localhost:5000/api/health) |
+| Contract configuration | [http://localhost:5000/api/config](http://localhost:5000/api/config) |
+| Hardhat JSON-RPC | http://127.0.0.1:8545 |
+
+If you prefer separate application terminals, after deployment run `npm start` in one terminal and `npm --prefix frontend-react start` in another, both from the repository root, instead of `npm run start:all`.
+
+### Step 6 — Configure MetaMask
+
+Add a custom network in MetaMask using these settings, or use the DApp's Switch network button:
+
+| Network setting | Value |
+|---|---|
+| Network name | Hardhat Local |
+| RPC URL | http://127.0.0.1:8545 |
+| Chain ID | 31337 |
+| Currency symbol | ETH |
+
+1. Import two different **development-only** private keys from the Hardhat node terminal into MetaMask using Import account.
+2. Label one account Patient and the other Doctor. Copy the doctor's public wallet address.
+3. Select Hardhat Local and open the DApp at http://localhost:3000.
+4. Select Connect wallet and approve the connection.
+
+Never import a real wallet's private key into the project, share keys, or send real funds to Hardhat's publicly known development accounts.
+
+### Environment variables (optional)
+
+The default local setup needs no .env files. For custom settings, copy `backend/.env.example` to `backend/.env` and `frontend-react/.env.example` to `frontend-react/.env`. Restart the services after editing.
+
+### Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| npm or node not found | Install Node.js 22, reopen your terminal and verify node -v and npm -v. |
+| Dependency install fails | Check internet access to the npm registry, Node version and npm ci error output. |
+| Deployment file or contract artifact missing | Run npm run compile, start the node, then npm run deploy:local before starting the API. |
+| API unavailable | Check that Terminal 1 and Terminal 2 are running; visit /api/health and retry in the DApp. |
+| Wrong wallet network | Select Hardhat Local (31337) and verify the RPC URL. |
+| Insufficient funds | Select a funded local account printed by Hardhat; use only development ETH. |
+| Ports 3000, 5000 or 8545 already in use | Stop the old processes before starting the project. |
+| Hardhat restarted or reset | Stop the app, redeploy the contract and restart the app. The new chain has empty consent history. If MetaMask retains stale pending activity, clear its local account activity for the development network. |
+
+> The upgraded contract is incompatible with the legacy deployment; deploy it afresh. Local execution and automated test results should be verified before treating the prototype as ready for a demonstration.
+
 
 ## End-to-end walkthrough
 

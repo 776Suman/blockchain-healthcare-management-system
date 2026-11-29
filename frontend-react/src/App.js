@@ -1,7 +1,9 @@
+/* global BigInt */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserProvider, Contract, getAddress, ZeroAddress } from "ethers";
 import { api } from "./api";
 import "./App.css";
+import Demo from "./Demo";
 
 const short = value => value ? value.slice(0, 6) + "…" + value.slice(-4) : "—";
 const date = value => value ? new Date(value * 1000).toLocaleString() : "—";
@@ -11,7 +13,7 @@ function valid(value) {
 const message = error => error.code === 4001 || error.code === "ACTION_REJECTED"
   ? "Wallet request rejected. No transaction was submitted." : error.shortMessage || error.message || "Something went wrong.";
 
-export default function App() {
+function BlockchainApp() {
   const [config, setConfig] = useState(null);
   const [account, setAccount] = useState("");
   const [chain, setChain] = useState(null);
@@ -210,4 +212,9 @@ export default function App() {
       <footer>Development prototype · Public wallet metadata only · Never upload real patient data.</footer>
     </div>
   </main>;
+}
+
+export default function App() {
+  const [demo,setDemo] = useState(process.env.NODE_ENV === "production" && !process.env.REACT_APP_API_URL);
+  return demo ? <Demo onLive={()=>setDemo(false)}/> : <><div className="demo-mode-bar"><span>Real blockchain mode · Requires a configured chain and wallet</span><button onClick={()=>setDemo(true)}>Open interactive demo</button></div><BlockchainApp/></>;
 }

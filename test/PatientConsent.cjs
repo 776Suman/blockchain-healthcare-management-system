@@ -38,7 +38,10 @@ describe("PatientConsent", function () {
     expect(await registry.checkConsent(patient.address, doctor.address)).to.equal(true);
   });
   it("logs denied and allowed doctor checks", async function () {
-    await expect(registry.connect(doctor).verifyConsent(patient.address)).to.emit(registry, "ConsentChecked").withArgs(patient.address, doctor.address, false, await time.latest() + 1);
+    const deniedTx = await registry.connect(doctor).verifyConsent(patient.address);
+    const deniedReceipt = await deniedTx.wait();
+    const deniedBlock = await ethers.provider.getBlock(deniedReceipt.blockNumber);
+    await expect(deniedTx).to.emit(registry, "ConsentChecked").withArgs(patient.address, doctor.address, false, deniedBlock.timestamp);
     await registry.connect(patient).grantConsent(doctor.address, expires);
     const tx = await registry.connect(doctor).verifyConsent(patient.address);
     const receipt = await tx.wait();

@@ -51,6 +51,14 @@ Open the assigned Vercel URL, confirm /api/health returns status ok and chainId 
 
 Only after successful deployment and testing, add the actual Vercel production URL to this README and the GitHub repository website field. Build and runtime validation for the hosting changes are still pending.
 
+## Live Demo — Vercel
+
+[**Open HealthChain DApp**](https://blockchain-healthcare-management-sy.vercel.app)
+
+The hosted frontend build is live (HTTP 200 verified). **Blockchain functionality is not yet connected**: the hosted API currently returns HTTP 503 until a Sepolia contract is deployed and RPC_URL, CONTRACT_ADDRESS and DEPLOYMENT_BLOCK are configured in Vercel. Grant, revoke, consent verification and on-chain audit history require that setup; use the local setup below for development.
+
+Hosted source and Sepolia deployment instructions: [Vercel deployment branch](https://github.com/776Suman/blockchain-healthcare-management-system/tree/feature/vercel-sepolia-demo). The initial hosting release was uploaded directly, not linked to automatic GitHub deployments.
+
 ## Getting started — run the project locally
 
 ### Prerequisites

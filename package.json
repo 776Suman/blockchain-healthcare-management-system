@@ -1,7 +1,7 @@
 {
   "name": "blockchain-healthcare-management-system",
   "version": "1.0.0",
-  "description": "Local blockchain healthcare consent prototype",
+  "description": "HealthChain local blockchain consent DApp",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "node": "hardhat node",
     "compile": "hardhat compile",
     "artifacts": "hardhat compile",
+    "test": "hardhat test",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
     "start:all": "node scripts/start-apps.js"
   },

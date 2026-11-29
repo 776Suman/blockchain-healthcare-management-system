@@ -4,6 +4,8 @@ node_modules
 !.env.example
 artifacts
 cache
+deployments
 backend/node_modules
 frontend-react/node_modules
 frontend-react/build
+coverage

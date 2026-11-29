@@ -1,3 +1,4 @@
+/* global BigInt */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BrowserProvider, Contract, getAddress, ZeroAddress } from "ethers";
 import { api } from "./api";

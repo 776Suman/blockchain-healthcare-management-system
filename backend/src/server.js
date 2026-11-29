@@ -5,7 +5,7 @@ import { Contract, JsonRpcProvider, getAddress, ZeroAddress } from "ethers";
 import { readFileSync } from "node:fs";
 
 const rpc = process.env.RPC_URL || "http://127.0.0.1:8545";
-const provider = new JsonRpcProvider(rpc);
+const provider = new JsonRpcProvider(rpc, undefined, { cacheTimeout: -1 });
 const artifact = JSON.parse(readFileSync(new URL("../../artifacts/contracts/PatientConsent.sol/PatientConsent.json", import.meta.url), "utf8"));
 const override = ["CONTRACT_ADDRESS", "CHAIN_ID", "DEPLOYMENT_BLOCK"].some(k => process.env[k]);
 if (override && !["CONTRACT_ADDRESS", "CHAIN_ID", "DEPLOYMENT_BLOCK"].every(k => process.env[k])) {

@@ -1,0 +1,41 @@
+name: HealthChain checks
+on:
+  pull_request:
+  push:
+    branches: [main, "feature/healthchain-fullstack-upgrade"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend-react
+      - run: npm run compile
+      - run: npm test
+      - run: CI=true npm --prefix frontend-react test -- --watchAll=false
+      - run: npm --prefix frontend-react run build
+      - name: Local chain and API integration
+        run: |
+          npm run node > /tmp/healthchain-rpc.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS -X POST http://127.0.0.1:8545 -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' >/dev/null; then break; fi
+            sleep 1
+          done
+          npm run deploy:local
+          npm start > /tmp/healthchain-api.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/api/health; then break; fi
+            sleep 1
+          done
+          node scripts/smoke-api.mjs
+          node scripts/integration-api.mjs
+      - name: Print local service logs on failure
+        if: failure()
+        run: cat /tmp/healthchain-rpc.log /tmp/healthchain-api.log 2>/dev/null || true

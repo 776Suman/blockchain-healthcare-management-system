@@ -2,9 +2,17 @@
 
 An animated React DApp for granting, revoking and verifying patient-to-doctor wallet permissions on a local Ethereum network. The Solidity registry is the source of truth; Express/ethers exposes read-only REST APIs and indexed blockchain events. The patient or doctor signs each write in their own wallet. No backend private key or MongoDB is needed for this version.
 
-## Public demo — Vercel + Ethereum Sepolia
+## Live Demo
 
-Deployment preparation is included on this branch. **No live demo URL has been verified yet.** This is a testnet prototype; never use real medical information.
+**[🚀 Launch HealthChain — Live on Vercel](https://blockchain-healthcare-management-sy.vercel.app)**
+
+[![Live on Vercel](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://blockchain-healthcare-management-sy.vercel.app)
+
+The hosted frontend is deployed. Sepolia blockchain configuration is still pending: grant, revoke, verification and on-chain audit operations require a deployed contract and RPC settings. Use the local setup below for the complete development workflow. Never enter real patient data.
+
+## Hosted deployment — Vercel + Ethereum Sepolia
+
+The frontend has been deployed by direct source upload. The deployment source is available on the [Vercel deployment branch](https://github.com/776Suman/blockchain-healthcare-management-system/tree/feature/vercel-sepolia-demo). Automatic GitHub deployment linking and Sepolia setup remain pending.
 
 ### 1. Deploy the contract to Sepolia
 
@@ -49,15 +57,7 @@ Do not set REACT_APP_API_URL for Vercel; the production UI defaults to the same-
 
 Open the assigned Vercel URL, confirm /api/health returns status ok and chainId 11155111, and verify /api/config returns the expected deployment. Enable test networks in MetaMask, select Sepolia, and use two disposable wallets funded with test ETH. Run the grant, verify, revoke, and denied-verification workflow below, checking real transaction hashes and the audit history. The hosted audit API scans up to 500 blocks per page; load older pages as necessary.
 
-Only after successful deployment and testing, add the actual Vercel production URL to this README and the GitHub repository website field. Build and runtime validation for the hosting changes are still pending.
-
-## Live Demo — Vercel
-
-[**Open HealthChain DApp**](https://blockchain-healthcare-management-sy.vercel.app)
-
-The hosted frontend build is live (HTTP 200 verified). **Blockchain functionality is not yet connected**: the hosted API currently returns HTTP 503 until a Sepolia contract is deployed and RPC_URL, CONTRACT_ADDRESS and DEPLOYMENT_BLOCK are configured in Vercel. Grant, revoke, consent verification and on-chain audit history require that setup; use the local setup below for development.
-
-Hosted source and Sepolia deployment instructions: [Vercel deployment branch](https://github.com/776Suman/blockchain-healthcare-management-system/tree/feature/vercel-sepolia-demo). The initial hosting release was uploaded directly, not linked to automatic GitHub deployments.
+The hosted frontend build passed and returned HTTP 200. End-to-end blockchain runtime validation is still pending.
 
 ## Getting started — run the project locally
 
